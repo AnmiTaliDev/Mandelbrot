@@ -1,11 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * fb.c — framebuffer initialisation via Multiboot2 info parsing.
- */
-
 #include "fb.h"
 #include "serial.h"
 #include <stdint.h>

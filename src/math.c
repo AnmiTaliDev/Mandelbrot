@@ -1,11 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * math.c — freestanding math primitives (no libm).
- */
-
 #include "math.h"
 #include <stdint.h>
 
@@ -13,11 +5,6 @@ double my_fabs(double x) {
     return x < 0.0 ? -x : x;
 }
 
-/*
- * sqrt via Newton-Raphson.
- * Bit-hack initial estimate, then 4 refinement iterations.
- * Accurate to ~15 significant digits for positive inputs.
- */
 double my_sqrt(double x) {
     if (x <= 0.0) return 0.0;
 
@@ -33,11 +20,6 @@ double my_sqrt(double x) {
     return y;
 }
 
-/*
- * log2 via log2(m * 2^e) = e + log2(m), m in [1, 2).
- * log2(m) approximated by a minimax polynomial.
- * Relative error < 5e-5 over [1, 2].
- */
 double my_log2(double x) {
     if (x <= 0.0) return -1e18;
 
@@ -58,10 +40,6 @@ double my_log2(double x) {
     return (double)exp + log2_m;
 }
 
-/*
- * sin via Taylor series with range reduction mod 2pi.
- * Accuracy ~1e-10 for |x| < 100.
- */
 double my_sin(double x) {
     const double TWO_PI = 6.283185307179586476925;
     const double PI     = 3.141592653589793238462;

@@ -1,11 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * palette.c — smooth coloring palette for the Mandelbrot renderer.
- */
-
 #include "palette.h"
 #include "math.h"
 #include <stdint.h>

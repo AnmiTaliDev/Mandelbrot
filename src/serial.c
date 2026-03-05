@@ -1,14 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * serial.c — COM1 (0x3F8) serial port driver.
- *
- * Drives the 16550A UART directly via x86 port I/O.
- * QEMU exposes this as stdout when launched with -serial stdio.
- */
-
 #include "serial.h"
 #include <stdint.h>
 

@@ -1,11 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * serial.h — COM1 serial port debug output.
- */
-
 #ifndef SERIAL_H
 #define SERIAL_H
 

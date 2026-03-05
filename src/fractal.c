@@ -1,22 +1,9 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org)
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * fractal.c — Mandelbrot escape-time computation and frame rendering.
- *
- * Smooth coloring uses the continuous escape count (Müller formula):
- *   mu = iter + 1 - log2(log2(|Z|))
- * This eliminates the discrete banding of integer iteration counts.
- */
-
 #include "fractal.h"
 #include "palette.h"
 #include "math.h"
 #include "fb.h"
 #include <stdint.h>
 
-/* 8×16 bitmap glyphs for R, E, S, E, T (MSB = leftmost pixel) */
 static const uint8_t glyph_R[16] = {
     0xFC, 0xFE, 0x86, 0x83, 0x83, 0x86, 0xFE, 0xFC,
     0xF8, 0xCC, 0xC6, 0x83, 0x83, 0x83, 0x83, 0x00
@@ -37,7 +24,7 @@ static const uint8_t glyph_T[16] = {
 #define GLYPH_W   8
 #define GLYPH_H   16
 #define GLYPH_GAP 4
-#define TEXT_LEN  5   /* "RESET" */
+#define TEXT_LEN  5
 #define HOLD_ITERS 400000000UL
 
 static uint32_t g_backbuf[MAX_HEIGHT][MAX_WIDTH];
@@ -107,7 +94,6 @@ void render_end_screen(void) {
     uint32_t           h    = fb_height();
     uint32_t           pitch = fb_pitch();
 
-    /* Fill screen black */
     for (uint32_t py = 0; py < h && py < MAX_HEIGHT; py++) {
         volatile uint32_t *row =
             (volatile uint32_t *)((uint8_t *)fb + py * pitch);
@@ -115,7 +101,6 @@ void render_end_screen(void) {
             row[px] = 0x00000000;
     }
 
-    /* Render "END" centered, scaled ×8 for readability */
     const uint8_t *glyphs[TEXT_LEN] = { glyph_R, glyph_E, glyph_S, glyph_E, glyph_T };
     uint32_t text_w = TEXT_LEN * GLYPH_W + (TEXT_LEN - 1) * GLYPH_GAP;
     uint32_t scale = 8;
@@ -145,7 +130,6 @@ void render_end_screen(void) {
         }
     }
 
-    /* Busy-wait to hold the screen */
     volatile uint64_t cnt = HOLD_ITERS;
     while (cnt--) __asm__("pause");
 }

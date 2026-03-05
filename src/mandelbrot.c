@@ -1,11 +1,3 @@
-/*
- * Author:  AnmiTaliDev <anmitalidev@nuros.org>
- * License: The Unlicense (https://unlicense.org>
- * Project: Mandelbrot Bare-Metal x86_64
- *
- * mandelbrot.c — kernel entry point and render loop.
- */
-
 #include "serial.h"
 #include "fb.h"
 #include "fractal.h"
