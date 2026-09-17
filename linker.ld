@@ -5,6 +5,13 @@ KERNEL_LOAD_ADDR = 0x100000;
 
 ENTRY(_start)
 
+PHDRS
+{
+    text   PT_LOAD FLAGS(5);
+    rodata PT_LOAD FLAGS(4);
+    data   PT_LOAD FLAGS(6);
+}
+
 SECTIONS
 {
     . = KERNEL_LOAD_ADDR;
@@ -14,28 +21,28 @@ SECTIONS
     .boot :
     {
         KEEP(*(.boot))
-    }
+    } :text
 
-    . = ALIGN(16);
+    . = ALIGN(4096);
     .text :
     {
         *(.text)
         *(.text.*)
-    }
+    } :text
 
-    . = ALIGN(16);
+    . = ALIGN(4096);
     .rodata :
     {
         *(.rodata)
         *(.rodata.*)
-    }
+    } :rodata
 
-    . = ALIGN(16);
+    . = ALIGN(4096);
     .data :
     {
         *(.data)
         *(.data.*)
-    }
+    } :data
 
     . = ALIGN(4096);
     .bss :
@@ -44,13 +51,13 @@ SECTIONS
         *(.bss)
         *(.bss.*)
         *(COMMON)
-    }
+    } :data
 
     . = ALIGN(16);
     .kstack :
     {
         *(.kstack)
-    }
+    } :data
 
     . = ALIGN(4096);
     _kernel_end = .;

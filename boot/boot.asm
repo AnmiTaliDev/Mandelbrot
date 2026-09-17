@@ -206,7 +206,6 @@ pd_table1:   resb 4096
 pd_table2:   resb 4096
 pd_table3:   resb 4096
 
-section .kstack
-align 16
+section .kstack nobits align=16
 stack_bottom: resb 65536
 stack_top:
