@@ -26,8 +26,12 @@ static const uint8_t glyph_T[16] = {
 #define GLYPH_GAP 4
 #define TEXT_LEN  5
 #define HOLD_ITERS 400000000UL
+#define PAN_STEP_FRACTION 0.05
 
 static uint32_t g_backbuf[BACKBUF_MAX_PIXELS];
+
+static double g_center_x = CENTER_X;
+static double g_center_y = CENTER_Y;
 
 static void *my_memcpy(void *dst, const void *src, uint64_t n) {
     uint64_t       *d64 = (uint64_t *)dst;
@@ -70,8 +74,8 @@ void render_frame(double zoom) {
 
     double view_width  = 4.0 / zoom;
     double view_height = view_width * (double)h / (double)w;
-    double cx_start    = CENTER_X - view_width  * 0.5;
-    double cy_start    = CENTER_Y - view_height * 0.5;
+    double cx_start    = g_center_x - view_width  * 0.5;
+    double cy_start    = g_center_y - view_height * 0.5;
     double dx          = view_width  / (double)w;
     double dy          = view_height / (double)h;
 
@@ -135,4 +139,15 @@ void render_end_screen(void) {
 
     volatile uint64_t cnt = HOLD_ITERS;
     while (cnt--) __asm__("pause");
+}
+
+void fractal_pan(double zoom, int steps_x, int steps_y) {
+    double view_width = 4.0 / zoom;
+    g_center_x += (double)steps_x * view_width * PAN_STEP_FRACTION;
+    g_center_y += (double)steps_y * view_width * PAN_STEP_FRACTION;
+}
+
+void fractal_reset_center(void) {
+    g_center_x = CENTER_X;
+    g_center_y = CENTER_Y;
 }

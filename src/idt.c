@@ -51,7 +51,7 @@ static const char *const exception_names[32] = {
     "Reserved", "Reserved", "Reserved", "Reserved"
 };
 
-static void idt_set_gate(int vector, void (*handler)(void)) {
+void idt_set_gate(int vector, void (*handler)(void)) {
     uint64_t addr = (uint64_t)handler;
     idt[vector].offset_low  = (uint16_t)(addr & 0xFFFF);
     idt[vector].selector    = IDT_CODE_SELECTOR;

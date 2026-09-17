@@ -25,7 +25,8 @@ C_SRC   := src/mandelbrot.c \
             src/palette.c \
             src/math.c \
             src/serial.c \
-            src/idt.c
+            src/idt.c \
+            src/keyboard.c
 
 ASM_OBJ := $(patsubst boot/%.asm, $(BUILD)/%.o, $(ASM_SRC))
 C_OBJ   := $(patsubst src/%.c, $(BUILD)/%.o, $(C_SRC))

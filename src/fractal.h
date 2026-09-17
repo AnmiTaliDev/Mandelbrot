@@ -14,5 +14,7 @@
 
 void render_frame(double zoom);
 void render_end_screen(void);
+void fractal_pan(double zoom, int steps_x, int steps_y);
+void fractal_reset_center(void);
 
 #endif

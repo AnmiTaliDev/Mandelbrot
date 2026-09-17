@@ -1,8 +1,5 @@
 # Roadmap
 
-## High Priority
-- Keyboard input — zoom in/out, pan, pause/resume via PS/2 IRQ1
-
 ## Medium Priority
 - SIMD 2-wide rendering — SSE2 packed-double to compute two pixels per iteration
 - Multiple color palettes — cycle between palettes with a keypress
