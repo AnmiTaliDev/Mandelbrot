@@ -27,7 +27,7 @@ static const uint8_t glyph_T[16] = {
 #define TEXT_LEN  5
 #define HOLD_ITERS 400000000UL
 
-static uint32_t g_backbuf[MAX_HEIGHT][MAX_WIDTH];
+static uint32_t g_backbuf[BACKBUF_MAX_PIXELS];
 
 static void *my_memcpy(void *dst, const void *src, uint64_t n) {
     uint64_t       *d64 = (uint64_t *)dst;
@@ -66,6 +66,8 @@ void render_frame(double zoom) {
     uint32_t h     = fb_height();
     uint32_t pitch = fb_pitch();
 
+    if (h > BACKBUF_MAX_PIXELS / w) h = BACKBUF_MAX_PIXELS / w;
+
     double view_width  = 4.0 / zoom;
     double view_height = view_width * (double)h / (double)w;
     double cx_start    = CENTER_X - view_width  * 0.5;
@@ -73,17 +75,18 @@ void render_frame(double zoom) {
     double dx          = view_width  / (double)w;
     double dy          = view_height / (double)h;
 
-    for (uint32_t py = 0; py < h && py < MAX_HEIGHT; py++) {
+    for (uint32_t py = 0; py < h; py++) {
         double cy = cy_start + (double)py * dy;
-        for (uint32_t px = 0; px < w && px < MAX_WIDTH; px++) {
+        uint32_t *row = &g_backbuf[py * w];
+        for (uint32_t px = 0; px < w; px++) {
             double cx = cx_start + (double)px * dx;
-            g_backbuf[py][px] = mandelbrot_pixel(cx, cy);
+            row[px] = mandelbrot_pixel(cx, cy);
         }
     }
 
     uint8_t *fb_row = (uint8_t *)fb_addr();
-    for (uint32_t py = 0; py < h && py < MAX_HEIGHT; py++) {
-        my_memcpy(fb_row, g_backbuf[py], (uint64_t)w * 4);
+    for (uint32_t py = 0; py < h; py++) {
+        my_memcpy(fb_row, &g_backbuf[py * w], (uint64_t)w * 4);
         fb_row += pitch;
     }
 }
@@ -94,10 +97,10 @@ void render_end_screen(void) {
     uint32_t           h    = fb_height();
     uint32_t           pitch = fb_pitch();
 
-    for (uint32_t py = 0; py < h && py < MAX_HEIGHT; py++) {
+    for (uint32_t py = 0; py < h; py++) {
         volatile uint32_t *row =
             (volatile uint32_t *)((uint8_t *)fb + py * pitch);
-        for (uint32_t px = 0; px < w && px < MAX_WIDTH; px++)
+        for (uint32_t px = 0; px < w; px++)
             row[px] = 0x00000000;
     }
 

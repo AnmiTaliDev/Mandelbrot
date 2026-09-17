@@ -1,8 +1,3 @@
-# Author:  AnmiTaliDev <anmitalidev@nuros.org>
-# License: The Unlicense (https://unlicense.org)
-# Project: Mandelbrot Bare-Metal x86_64
-
-# ── Toolchain ────────────────────────────────────────────────────────────────
 ifneq ($(shell which x86_64-elf-gcc 2>/dev/null),)
     CC  := x86_64-elf-gcc
     LD  := x86_64-elf-ld
@@ -15,29 +10,26 @@ AS      := nasm
 QEMU    := qemu-system-x86_64
 LIMINE  := /usr/share/limine
 
-# ── Directories ──────────────────────────────────────────────────────────────
 BUILD   := build
 ISODIR  := $(BUILD)/isoroot
 BOOTDIR := $(ISODIR)/boot
 
-# ── Output files ─────────────────────────────────────────────────────────────
 KERNEL  := $(BUILD)/kernel.elf
 ISO     := mandelbrot.iso
 
-# ── Source files ─────────────────────────────────────────────────────────────
-ASM_SRC := boot/boot.asm
+ASM_SRC := boot/boot.asm \
+            boot/isr.asm
 C_SRC   := src/mandelbrot.c \
             src/fb.c \
             src/fractal.c \
             src/palette.c \
             src/math.c \
-            src/serial.c
+            src/serial.c \
+            src/idt.c
 
-# ── Object files ─────────────────────────────────────────────────────────────
-ASM_OBJ := $(BUILD)/boot.o
+ASM_OBJ := $(patsubst boot/%.asm, $(BUILD)/%.o, $(ASM_SRC))
 C_OBJ   := $(patsubst src/%.c, $(BUILD)/%.o, $(C_SRC))
 
-# ── Compiler flags ───────────────────────────────────────────────────────────
 CFLAGS  := -ffreestanding \
             -fno-builtin \
             -fno-stack-protector \
@@ -50,15 +42,12 @@ CFLAGS  := -ffreestanding \
             -Wextra \
             -I src
 
-# ── Assembler flags ──────────────────────────────────────────────────────────
 ASFLAGS := -f elf64
 
-# ── Linker flags ─────────────────────────────────────────────────────────────
 LDFLAGS := -T linker.ld \
             -nostdlib \
             -z max-page-size=0x1000
 
-# ── QEMU flags ───────────────────────────────────────────────────────────────
 OVMF    := /usr/share/edk2/x64/OVMF.4m.fd
 QFLAGS  := -cdrom $(ISO) \
             -serial stdio \
@@ -67,32 +56,22 @@ QFLAGS  := -cdrom $(ISO) \
             -no-reboot \
             -no-shutdown
 
-# ─────────────────────────────────────────────────────────────────────────────
 .PHONY: all iso run run-uefi clean
 
 all: $(KERNEL)
 
-# ── Link kernel ELF ──────────────────────────────────────────────────────────
 $(KERNEL): $(ASM_OBJ) $(C_OBJ) linker.ld | $(BUILD)
 	@echo "[LD]  Linking $@"
 	$(LD) $(LDFLAGS) -o $@ $(ASM_OBJ) $(C_OBJ)
 
-# ── Assemble boot.asm ────────────────────────────────────────────────────────
-$(ASM_OBJ): boot/boot.asm | $(BUILD)
+$(BUILD)/%.o: boot/%.asm | $(BUILD)
 	@echo "[AS]  Assembling $<"
 	$(AS) $(ASFLAGS) -o $@ $<
 
-# ── Compile C sources ────────────────────────────────────────────────────────
 $(BUILD)/%.o: src/%.c | $(BUILD)
 	@echo "[CC]  Compiling $<"
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-# ── Create ISO with Limine ───────────────────────────────────────────────────
-# Layout inside the ISO:
-#   /boot/kernel.elf          — our kernel
-#   /boot/limine.conf         — Limine config
-#   /boot/limine/             — Limine BIOS support files
-#   /EFI/BOOT/BOOTX64.EFI    — Limine UEFI bootloader
 iso: $(KERNEL)
 	@echo "[ISO] Preparing ISO directory structure..."
 	@mkdir -p $(BOOTDIR)/limine
@@ -115,21 +94,17 @@ iso: $(KERNEL)
 	limine bios-install $(ISO)
 	@echo "[ISO] Created $(ISO)"
 
-# ── Run in QEMU (legacy BIOS) ────────────────────────────────────────────────
 run: iso
 	@echo "[QEMU] Booting $(ISO) (BIOS)..."
 	$(QEMU) $(QFLAGS) -enable-kvm
 
-# ── Run in QEMU with UEFI (OVMF) ────────────────────────────────────────────
 run-uefi: iso
 	@echo "[QEMU] Booting $(ISO) (UEFI)..."
 	$(QEMU) $(QFLAGS) -bios $(OVMF)
 
-# ── Create build directory ───────────────────────────────────────────────────
 $(BUILD):
 	@mkdir -p $(BUILD)
 
-# ── Clean ────────────────────────────────────────────────────────────────────
 clean:
 	@echo "[CLEAN] Removing build artifacts..."
 	@rm -rf $(BUILD) $(ISO)

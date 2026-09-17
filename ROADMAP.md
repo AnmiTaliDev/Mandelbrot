@@ -1,8 +1,6 @@
 # Roadmap
 
 ## High Priority
-- Dynamic back-buffer — render full framebuffer at any resolution, not just 1024×768
-- CPU exception handlers (IDT) — currently any fault causes a silent triple-fault reboot
 - Keyboard input — zoom in/out, pan, pause/resume via PS/2 IRQ1
 
 ## Medium Priority

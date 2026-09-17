@@ -1,4 +1,5 @@
 #include "serial.h"
+#include "idt.h"
 #include "fb.h"
 #include "fractal.h"
 #include <stdint.h>
@@ -24,6 +25,9 @@ static void serial_print_double(double v) {
 void kmain(uint32_t mb2_info, uint32_t mb2_magic) {
     serial_init();
     serial_puts("[BOOT] Mandelbrot Bare-Metal\n");
+
+    idt_init();
+    serial_puts("[BOOT] IDT initialized\n");
 
     if (!fb_init(mb2_info, mb2_magic)) {
         serial_puts("[BOOT] FATAL: no framebuffer\n");
